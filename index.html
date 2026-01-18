@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For My Favorite Person</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #fff5f7 0%, #ffd1dc 100%);
+            font-family: 'Quicksand', sans-serif;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .cursive { font-family: 'Dancing Script', cursive; }
+
+        .glass-container {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(15px);
+            border-radius: 30px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 20px 40px rgba(255, 77, 109, 0.2);
+            padding: 2.5rem 1.5rem;
+            width: 90%;
+            max-width: 400px;
+            position: relative;
+            text-align: center;
+            z-index: 10;
+            min-height: 480px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Initial Button Layout - No Overlap */
+        .button-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 2rem;
+            position: relative;
+            min-height: 100px;
+        }
+
+        .btn-yes {
+            background: #ff4d6d;
+            color: white;
+            padding: 12px 35px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.25rem;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.4);
+            z-index: 5;
+        }
+
+        /* Standard styling for No, will be switched to absolute in JS */
+        #no-btn {
+            background: #e5e7eb;
+            color: #6b7280;
+            padding: 12px 35px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+            z-index: 10;
+        }
+
+        .hidden-section { display: none; }
+
+        /* Emoji Burst Animation */
+        .burst-emoji {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+            font-size: 2.5rem;
+            animation: burstOut 0.8s ease-out forwards;
+        }
+
+        @keyframes burstOut {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0) rotate(var(--tr)); opacity: 0; }
+        }
+
+        /* Letter Styling */
+        .envelope-wrapper {
+            margin: 40px auto;
+            width: 140px;
+            height: 90px;
+            background: #ff758f;
+            position: relative;
+            cursor: pointer;
+            border-radius: 0 0 10px 10px;
+        }
+        .envelope-wrapper::after {
+            content: '';
+            position: absolute;
+            top: -50px; left: 0;
+            border-left: 70px solid transparent;
+            border-right: 70px solid transparent;
+            border-bottom: 50px solid #ff758f;
+        }
+        .flap-top {
+            position: absolute;
+            top: -50px; left: 0;
+            border-left: 70px solid transparent;
+            border-right: 70px solid transparent;
+            border-top: 50px solid #ff4d6d;
+            z-index: 5;
+            transition: transform 0.5s ease;
+            transform-origin: bottom;
+        }
+        .open-flap { transform: rotateX(180deg); }
+        .letter {
+            position: absolute;
+            bottom: 5px; left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 70px;
+            background: white;
+            z-index: 2;
+            transition: all 0.5s ease 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .letter-out { 
+            bottom: 40px; height: 160px; width: 220px; font-size: 1.1rem; z-index: 50;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- STAGE 1: THE QUESTION -->
+    <div id="stage-1" class="glass-container">
+        <div class="text-6xl mb-4">🥺</div>
+        <h1 class="cursive text-4xl text-pink-600 mb-4">Before we continue...</h1>
+        <p class="text-gray-700 text-lg mb-4">Will you be my Valentine?</p>
+        
+        <div class="button-row" id="btn-area">
+            <button id="yes-btn" onclick="celebrateYes()" class="btn-yes">
+                Yes
+            </button>
+            
+            <button id="no-btn" 
+                    onmouseover="dodgeNo(event)" 
+                    onclick="dodgeNo(event)" 
+                    ontouchstart="dodgeNo(event)">
+                No
+            </button>
+        </div>
+    </div>
+
+    <!-- STAGE 2: GREETING & HOOK -->
+    <div id="stage-2" class="glass-container hidden-section">
+        <div class="text-6xl mb-4">🥳</div>
+        <h1 class="cursive text-4xl text-pink-600 mb-2">My Valentine!</h1>
+        <p class="text-gray-600 italic mb-6">I knew you'd say yes!</p>
+        
+        <div class="bg-pink-50 p-5 rounded-2xl border border-pink-100 mb-8">
+            <p class="text-pink-700 font-bold text-xl mb-2">Do you like this??</p>
+            <p class="text-gray-600">Something special is waiting for you in the last card... just tap it when it comes.</p>
+        </div>
+        
+        <button onclick="goToStage3()" class="bg-pink-500 text-white px-8 py-3 rounded-full font-bold w-full shadow-lg">
+            See the last card 💖
+        </button>
+    </div>
+
+    <!-- STAGE 3: THE FINAL CARD -->
+    <div id="stage-3" class="glass-container hidden-section">
+        <h2 class="cursive text-3xl text-pink-600 mb-6">A Secret Note</h2>
+        
+        <div class="envelope-wrapper" onclick="revealLetter()">
+            <div id="flap" class="flap-top"></div>
+            <div id="letter" class="letter cursive text-pink-500">
+                Tap to open
+            </div>
+        </div>
+        
+        <div id="final-note" class="hidden-section opacity-0 transition-opacity duration-1000 mt-12">
+            <p class="cursive text-2xl text-pink-600 px-4">
+                "You are the most amazing person I know. I love you so much!"
+            </p>
+            <div class="mt-4 text-4xl animate-pulse">❤️</div>
+        </div>
+    </div>
+
+    <script>
+        let isNoAbsolute = false;
+
+        function createBurst(x, y, emojis) {
+            for (let i = 0; i < 12; i++) {
+                const span = document.createElement('span');
+                span.className = 'burst-emoji';
+                span.innerHTML = emojis[Math.floor(Math.random() * emojis.length)];
+                span.style.left = x + 'px';
+                span.style.top = y + 'px';
+                
+                // Random travel distance
+                const tx = (Math.random() - 0.5) * 400;
+                const ty = (Math.random() - 0.5) * 400;
+                const tr = Math.random() * 360;
+                
+                span.style.setProperty('--tx', `${tx}px`);
+                span.style.setProperty('--ty', `${ty}px`);
+                span.style.setProperty('--tr', `${tr}deg`);
+                
+                document.body.appendChild(span);
+                setTimeout(() => span.remove(), 800);
+            }
+        }
+
+        function dodgeNo(e) {
+            // Prevent standard click/tap
+            e.preventDefault();
+            
+            const noBtn = document.getElementById('no-btn');
+            const container = document.getElementById('stage-1');
+            const rect = container.getBoundingClientRect();
+
+            // Burst SAD emojis from where she touched
+            const touch = e.type === 'touchstart' ? e.touches[0] : e;
+            createBurst(touch.clientX, touch.clientY, ['😢', '😭', '💔', '🥺', '🌧️']);
+
+            // Switch to absolute positioning only on first interaction to avoid initial overlap
+            if (!isNoAbsolute) {
+                noBtn.style.position = 'absolute';
+                isNoAbsolute = true;
+            }
+
+            // Move the No button to a random spot inside the glass card
+            const padding = 30;
+            const maxX = rect.width - noBtn.offsetWidth - padding;
+            const maxY = rect.height - noBtn.offsetHeight - padding;
+            
+            const randomX = Math.random() * maxX;
+            const randomY = Math.random() * maxY;
+            
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+        }
+
+        function celebrateYes() {
+            const btn = document.getElementById('yes-btn');
+            const rect = btn.getBoundingClientRect();
+            
+            // Burst HEARTS and FLOWERS
+            createBurst(rect.left + rect.width/2, rect.top + rect.height/2, ['❤️', '💖', '🌹', '🌸', '✨', '💐']);
+            
+            setTimeout(() => {
+                document.getElementById('stage-1').style.display = 'none';
+                document.getElementById('stage-2').classList.remove('hidden-section');
+            }, 600);
+        }
+
+        function goToStage3() {
+            document.getElementById('stage-2').style.display = 'none';
+            document.getElementById('stage-3').classList.remove('hidden-section');
+        }
+
+        function revealLetter() {
+            document.getElementById('flap').classList.add('open-flap');
+            const letter = document.getElementById('letter');
+            letter.classList.add('letter-out');
+            letter.innerHTML = "My Love...";
+            
+            setTimeout(() => {
+                const note = document.getElementById('final-note');
+                note.classList.remove('hidden-section');
+                setTimeout(() => note.style.opacity = '1', 50);
+                const rect = letter.getBoundingClientRect();
+                createBurst(rect.left + rect.width/2, rect.top + rect.height/2, ['❤️', '✨', '💖']);
+            }, 800);
+        }
+    </script>
+</body>
+</html>
+
